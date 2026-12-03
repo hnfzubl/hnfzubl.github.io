@@ -349,6 +349,42 @@ button {
   color: #38bdf8;
 }
 
+/* Tombol lebih menonjol: solid, ada panah, berdenyut sampai pertama kali dipencet */
+.btn-calc-toggle {
+  background: var(--navy-900);
+  border-color: var(--navy-900);
+  color: #ffffff;
+  padding: 7px 12px;
+  font-size: 0.74rem;
+  box-shadow: 0 2px 6px rgba(15, 45, 94, 0.35);
+  --pulse: rgba(15, 45, 94, 0.55);
+}
+
+[data-theme="dark"] .btn-calc-toggle {
+  background: #38bdf8;
+  border-color: #38bdf8;
+  color: #081428;
+  --pulse: rgba(56, 189, 248, 0.6);
+}
+
+.btn-calc-toggle .calc-chev {
+  transition: transform 0.25s ease;
+}
+
+.btn-calc-toggle[aria-expanded="true"] .calc-chev {
+  transform: rotate(180deg);
+}
+
+.btn-calc-toggle.nudge {
+  animation: calcPulse 1.8s ease-out infinite;
+}
+
+@keyframes calcPulse {
+  0% { box-shadow: 0 0 0 0 var(--pulse); }
+  70% { box-shadow: 0 0 0 10px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
 .btn-calc-toggle:active {
   transform: scale(0.96);
 }
@@ -1569,12 +1605,13 @@ button {
       <section class="summary-card" id="summaryCard" aria-labelledby="ringkasanTitle">
         <div class="summary-card-head">
           <h2 class="summary-card-title" id="ringkasanTitle">Ringkasan Jam Kuliah</h2>
-          <button type="button" class="btn-calc-toggle" id="btnToggleCalc" aria-expanded="false" aria-controls="calcDrawerFold">
+          <button type="button" class="btn-calc-toggle nudge" id="btnToggleCalc" aria-expanded="false" aria-controls="calcDrawerFold">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="9"/>
               <path d="M12 7v5l3 2"/>
             </svg>
             Hitung / Ubah SKS
+            <svg class="calc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
           </button>
         </div>
 
@@ -1889,7 +1926,7 @@ button {
       br.hidden = true;
       br.innerHTML = `
         <div class="brk-head">
-          <span>☕ Waktu Istirahat (setelah Matkul ${i + 1})</span>
+          <span>Waktu Istirahat (setelah Matkul ${i + 1})</span>
         </div>
         <div class="tin" id="bin${i}">
           <svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
@@ -2070,8 +2107,7 @@ button {
                     <div class="r-row-l">
                       <span class="r-dot" style="background:var(--brk-border)"></span>
                       <div class="r-info">
-                        <span class="r-name">☕ Istirahat</span>
-                        <span class="r-sub">Jeda antar sesi</span>
+                        <span class="r-name">Istirahat</span>
                       </div>
                     </div>
                     <span class="r-time">${fmt(slots[j - 1][1])} – ${fmt(a)}</span>
@@ -2125,7 +2161,7 @@ button {
         if (j > 0) {
           const bv = b[j - 1];
           brkHTML = bv > 0
-            ? `<div class="brk-connector"><span class="brk-pill">☕ Jeda ${fmtDur(bv)} • ${fmt(regularSlots[j - 1][1])} – ${fmt(slot[0])}</span></div>`
+            ? `<div class="brk-connector"><span class="brk-pill">Jeda ${fmtDur(bv)} • ${fmt(regularSlots[j - 1][1])} – ${fmt(slot[0])}</span></div>`
             : `<div class="brk-connector"><span class="brk-pill none">Tanpa jeda</span></div>`;
         }
         return brkHTML + buildCourseCardHTML(slot, false);
@@ -2152,6 +2188,7 @@ button {
     fold.classList.toggle("open", open);
     fold.inert = !open;
     btn.setAttribute("aria-expanded", String(open));
+    btn.classList.remove("nudge");
   }
 
   q("#btnToggleCalc").addEventListener("click", () => toggleDrawer());
