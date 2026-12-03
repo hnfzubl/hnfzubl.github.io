@@ -1,0 +1,2373 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aplikasi UBL — Jadwal Kuliah Harian</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   DESIGN TOKENS — LIGHT & DARK MODE
+   ========================================================= */
+:root {
+  color-scheme: light;
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-ui: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --outer-bg: #e5ecf6;
+  --app-bg: #f4f7fb;
+  --surface: #ffffff;
+  --surface-subtle: #f8fafd;
+  --ink: #0f172a;
+  --ink-secondary: #475569;
+  --ink-muted: #64748b;
+
+  --navy-900: #0f2d5e;
+  --navy-800: #13346b;
+  --navy-700: #1d4ed8;
+  --soft-blue: #e8f1fb;
+  --soft-blue-border: #bfd6f6;
+  --border: #dbe4f0;
+  --divider: #edf2f7;
+
+  --shadow-sm: 0 2px 8px rgba(15, 45, 94, 0.05);
+  --shadow-md: 0 6px 20px rgba(15, 45, 94, 0.09);
+  --shadow-device: 0 18px 48px rgba(15, 23, 42, 0.14);
+
+  --ok: #10b981;
+  --bad: #dc2626;
+  --bad-bg: #fef2f2;
+  --brk-bg: #fff8e6;
+  --brk-ink: #92400e;
+  --brk-border: #fcd34d;
+  --nd-bg: #dbeafe;
+  --nd-ink: #1e3a8a;
+
+  --mk0: #13346b;
+  --mk1: #0e7c86;
+  --mk2: #2563eb;
+
+  --dial-bg: #ffffff;
+  --dial-stroke: #dbe6f4;
+  --tick: #94a3b8;
+  --hand-s: #93c5fd;
+  --hand-e: #13346b;
+  --arc: #0e7c86;
+
+  --nav-bg: #ffffff;
+  --nav-border: #dbe4f0;
+  --nav-inactive: #64748b;
+
+  --rincian-bg: #e8f1fb;
+  --rincian-border: #bfd6f6;
+  --rincian-accent: #0f2d5e;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --outer-bg: #070b14;
+  --app-bg: #0b111d;
+  --surface: #131c2e;
+  --surface-subtle: #19243b;
+  --ink: #f1f5f9;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #94a3b8;
+
+  --navy-900: #0b224a;
+  --navy-800: #13346b;
+  --navy-700: #38bdf8;
+  --soft-blue: #1b2d4b;
+  --soft-blue-border: #2e4e82;
+  --border: #23334d;
+  --divider: #1d2b42;
+
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-device: 0 20px 56px rgba(0, 0, 0, 0.65);
+
+  --ok: #34d399;
+  --bad: #f87171;
+  --bad-bg: #2e1519;
+  --brk-bg: #2c2210;
+  --brk-ink: #fcd34d;
+  --brk-border: #855a14;
+  --nd-bg: #38bdf8;
+  --nd-ink: #081428;
+
+  --mk0: #60a5fa;
+  --mk1: #2dd4bf;
+  --mk2: #818cf8;
+
+  --dial-bg: #0f1829;
+  --dial-stroke: #2a3d5c;
+  --tick: #64748b;
+  --hand-s: #38bdf8;
+  --hand-e: #2dd4bf;
+  --arc: #2dd4bf;
+
+  --nav-bg: #111a2b;
+  --nav-border: #23334d;
+  --nav-inactive: #94a3b8;
+
+  --rincian-bg: #1b2d4b;
+  --rincian-border: #31548a;
+  --rincian-accent: #38bdf8;
+}
+
+/* =========================================================
+   RESET & MOBILE VIEWPORT CONTAINER
+   ========================================================= */
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--outer-bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  line-height: 1.45;
+  overflow-x: hidden;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+button, input {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+
+button {
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--navy-700);
+  outline-offset: 2px;
+}
+
+.app-frame {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--app-bg);
+  padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px));
+  overflow-x: clip;
+  transition: background-color 0.2s ease;
+}
+
+@media (min-width: 460px) {
+  body {
+    padding: 16px 12px;
+  }
+  .app-frame {
+    min-height: calc(100dvh - 32px);
+    border-radius: 28px;
+    box-shadow: var(--shadow-device);
+    border: 1px solid var(--border);
+  }
+}
+
+/* =========================================================
+   TOP APP HEADER (CAMPUS NAVY)
+   ========================================================= */
+.app-header {
+  background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%);
+  color: #ffffff;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 16px 18px;
+  border-bottom-left-radius: 22px;
+  border-bottom-right-radius: 22px;
+  box-shadow: var(--shadow-md);
+}
+
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.brand-greet {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.ubl-crest {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #ffffff;
+}
+
+.ubl-crest svg {
+  width: 22px;
+  height: 22px;
+}
+
+.greet-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.greet-campus {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #bfdbfe;
+  text-transform: uppercase;
+}
+
+.greet-title {
+  margin: 1px 0 0;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.icon-pill-btn {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.icon-pill-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.icon-pill-btn:active {
+  transform: scale(0.94);
+}
+
+.icon-pill-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.notif-dot {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f59e0b;
+  border: 1.5px solid var(--navy-900);
+}
+
+[data-theme="light"] .icon-sun { display: none; }
+[data-theme="dark"] .icon-moon { display: none; }
+
+/* =========================================================
+   MAIN CONTENT & SECTION HEADERS
+   ========================================================= */
+.content-pad {
+  padding: 16px 14px 12px;
+}
+
+.sec-block {
+  margin-bottom: 22px;
+}
+
+.sec-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.sec-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.btn-calc-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--soft-blue);
+  border: 1px solid var(--soft-blue-border);
+  color: var(--navy-800);
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, background-color 0.15s ease;
+}
+
+[data-theme="dark"] .btn-calc-toggle {
+  color: #38bdf8;
+}
+
+.btn-calc-toggle:active {
+  transform: scale(0.96);
+}
+
+.btn-calc-toggle svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+
+/* =========================================================
+   INTEGRATED CARD: RINGKASAN JAM KULIAH (PROJECT #2)
+   ========================================================= */
+.summary-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 14px;
+  box-shadow: var(--shadow-md);
+  margin-bottom: 18px;
+}
+
+.summary-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.summary-card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.summary-top {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.clock-box {
+  width: 92px;
+  height: 92px;
+  flex: none;
+}
+
+.clock-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.dial {
+  fill: var(--dial-bg);
+  stroke: var(--dial-stroke);
+  stroke-width: 3.5;
+}
+
+.tick {
+  stroke: var(--tick);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.num {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  fill: var(--ink-muted);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.arc {
+  fill: none;
+  stroke: var(--arc);
+  stroke-width: 15;
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transition: stroke-dasharray 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hd {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hd line {
+  stroke: var(--hand-e);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+
+.hd circle {
+  fill: var(--dial-bg);
+  stroke: var(--hand-e);
+  stroke-width: 3.5;
+}
+
+.hd.s line,
+.hd.s circle {
+  stroke: var(--hand-s);
+}
+
+.clock-pin {
+  fill: var(--hand-e);
+}
+
+.summary-metrics {
+  flex: 1;
+  min-width: 0;
+}
+
+.metric-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--soft-blue);
+  border: 1px solid var(--soft-blue-border);
+  color: var(--navy-800);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+[data-theme="dark"] .metric-badge {
+  color: #38bdf8;
+}
+
+.metric-times {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-pair {
+  display: flex;
+  flex-direction: column;
+}
+
+.metric-lbl {
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+  white-space: nowrap;
+}
+
+.metric-val {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.18;
+  white-space: nowrap;
+}
+
+.metric-val.end {
+  font-size: 1.3rem;
+  color: var(--navy-800);
+}
+
+[data-theme="dark"] .metric-val.end {
+  color: #38bdf8;
+}
+
+.metric-arrow {
+  color: var(--ink-muted);
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.nd-badge {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--nd-bg);
+  color: var(--nd-ink);
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  font-weight: 800;
+}
+
+.metric-sub {
+  margin: 5px 0 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Segmented Horizontal Timeline Bar */
+.tl-bar {
+  position: relative;
+  height: 10px;
+  margin: 13px 0 4px;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.tl-seg {
+  display: block;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--l, 0%);
+  width: var(--w, 0%);
+  background: var(--mc);
+  border-radius: 999px;
+  transition: left 0.55s ease, width 0.55s ease;
+}
+
+.tl-seg.brk {
+  background: var(--brk-border);
+  opacity: 0.9;
+}
+
+.tl-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================================
+   PROMINENT EXPANDABLE "RINCIAN SESI KULIAH" CARD-PILL
+   ========================================================= */
+.rincian-toggle {
+  margin-top: 12px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1.5px solid var(--rincian-border);
+  border-left: 4px solid var(--rincian-accent);
+  background: var(--rincian-bg);
+  color: var(--ink);
+  text-align: left;
+  box-shadow: 0 3px 10px rgba(15, 45, 94, 0.08);
+  transition: transform 0.14s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+[data-theme="dark"] .rincian-toggle {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+}
+
+.rincian-toggle:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(15, 45, 94, 0.13);
+}
+
+.rincian-toggle:active {
+  transform: scale(0.985);
+}
+
+.rt-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.rt-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--navy-900);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+[data-theme="dark"] .rt-icon {
+  background: #38bdf8;
+  color: #081428;
+}
+
+.rt-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.rt-title {
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--navy-900);
+  line-height: 1.25;
+}
+
+[data-theme="dark"] .rt-title {
+  color: #f1f5f9;
+}
+
+.rt-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--navy-900);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  flex: none;
+}
+
+[data-theme="dark"] .rt-badge {
+  background: #38bdf8;
+  color: #081428;
+}
+
+.rt-badge svg {
+  width: 13px;
+  height: 13px;
+  transition: transform 0.25s ease;
+}
+
+.rincian-toggle[aria-expanded="true"] .rt-badge svg {
+  transform: rotate(180deg);
+}
+
+.rincian-list {
+  margin-top: 10px;
+  background: var(--surface-subtle);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 8px 11px;
+  animation: fadeSlideDown 0.22s ease;
+}
+
+@keyframes fadeSlideDown {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.r-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 2px;
+  font-size: 0.8rem;
+  border-bottom: 1px solid var(--divider);
+  font-variant-numeric: tabular-nums;
+}
+
+.r-row:last-child {
+  border-bottom: 0;
+}
+
+.r-row-l {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.r-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.r-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.r-name {
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.r-sub {
+  font-size: 0.71rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.r-row.brk {
+  background: var(--brk-bg);
+  border: 1px solid var(--brk-border);
+  margin: 4px -4px;
+  padding: 6px 8px;
+  border-radius: 9px;
+}
+
+.r-row.brk .r-name,
+.r-row.brk .r-time {
+  color: var(--brk-ink);
+}
+
+.r-time {
+  font-weight: 800;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  flex: none;
+}
+
+.r-summary-foot {
+  margin-top: 6px;
+  padding: 8px 6px 4px;
+  border-top: 1.5px dashed var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.r-summary-foot strong {
+  color: var(--navy-800);
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+}
+
+[data-theme="dark"] .r-summary-foot strong {
+  color: #38bdf8;
+}
+
+/* =========================================================
+   INLINE SKS CALCULATOR DRAWER
+   ========================================================= */
+.drawer-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.drawer-fold.open {
+  grid-template-rows: 1fr;
+}
+
+.drawer-in {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.calc-drawer {
+  background: var(--surface);
+  border: 1.5px solid var(--soft-blue-border);
+  border-radius: 18px;
+  padding: 15px 14px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-md);
+}
+
+.calc-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 8px;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.calc-drawer > .calc-step:first-child {
+  margin-top: 0;
+}
+
+.calc-step i {
+  font-style: normal;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: var(--navy-900);
+  color: #ffffff;
+  font-size: 0.74rem;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+[data-theme="dark"] .calc-step i {
+  background: #38bdf8;
+  color: #081428;
+}
+
+.seg {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 3px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+}
+
+.seg .thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 3);
+  border-radius: 8px;
+  background: var(--navy-900);
+  opacity: 0;
+  transform: translateX(calc(var(--i, 0) * 100%));
+  transition: transform 0.3s cubic-bezier(0.34, 1.3, 0.5, 1), opacity 0.2s;
+}
+
+[data-theme="dark"] .seg .thumb {
+  background: #38bdf8;
+}
+
+.seg.set .thumb {
+  opacity: 1;
+}
+
+.seg button {
+  position: relative;
+  z-index: 1;
+  padding: 7px 4px;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--ink-secondary);
+  transition: color 0.2s;
+}
+
+.seg button[aria-pressed="true"] {
+  color: #ffffff;
+}
+
+[data-theme="dark"] .seg button[aria-pressed="true"] {
+  color: #081428;
+}
+
+.tin {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 11px;
+  background: var(--surface-subtle);
+  border: 1.5px solid var(--border);
+  border-radius: 11px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.tin:focus-within {
+  border-color: var(--navy-700);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+}
+
+.tin.ok {
+  border-color: var(--ok);
+}
+
+.tin.bad {
+  border-color: var(--bad);
+  background: var(--bad-bg);
+}
+
+.tic {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--ink-muted);
+}
+
+#tm,
+.bt {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
+  color: var(--ink);
+}
+
+#tm::placeholder,
+.bt::placeholder {
+  color: var(--ink-muted);
+  opacity: 0.55;
+}
+
+.tok {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ok);
+  color: #ffffff;
+  transform: scale(0);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  flex: none;
+}
+
+.tin.ok .tok {
+  transform: scale(1);
+}
+
+.tok svg {
+  width: 62%;
+}
+
+.tmsg {
+  margin: 5px 2px 0;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.tmsg.bad {
+  color: var(--bad);
+}
+
+.mk-box {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+
+.mk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 7px;
+  font-size: 0.83rem;
+  font-weight: 800;
+}
+
+.mk-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+}
+
+.mk-name::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mc);
+}
+
+.mk-time {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.brk-box {
+  margin-top: 12px;
+  padding: 10px 11px;
+  border-radius: 12px;
+  background: var(--brk-bg);
+  border: 1px solid var(--brk-border);
+}
+
+.brk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 7px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--brk-ink);
+}
+
+.brk-box .tin {
+  background: var(--surface);
+}
+
+.brk-box .tmsg {
+  color: var(--brk-ink);
+}
+
+.brk-box .tmsg.bad {
+  color: var(--bad);
+}
+
+.nob-btn {
+  margin-top: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--brk-border);
+  color: var(--brk-ink);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.nob-btn:active {
+  transform: scale(0.96);
+}
+
+.calc-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--divider);
+}
+
+.btn-reset {
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  color: var(--ink-secondary);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.btn-apply {
+  flex: 1;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: var(--navy-900);
+  border: 0;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+[data-theme="dark"] .btn-apply {
+  background: #38bdf8;
+  color: #081428;
+}
+
+.shake {
+  animation: shake 0.42s;
+}
+
+@keyframes shake {
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+
+/* =========================================================
+   JADWAL KULIAH HARI INI & JADWAL KULIAH PENGGANTI CARDS
+   ========================================================= */
+.course-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.c-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 13px 14px 11px;
+  box-shadow: var(--shadow-sm);
+}
+
+.c-card.replacement {
+  border-left: 4px solid #f59e0b;
+}
+
+.c-badge-pengganti {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--brk-bg);
+  border: 1px solid var(--brk-border);
+  color: var(--brk-ink);
+  font-size: 0.68rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.c-title {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.c-mid {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.c-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--soft-blue);
+  border: 1px solid var(--soft-blue-border);
+  color: var(--navy-800);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+[data-theme="dark"] .c-avatar {
+  color: #38bdf8;
+}
+
+.c-avatar svg {
+  width: 19px;
+  height: 19px;
+}
+
+.c-lecturer {
+  flex: 1;
+  min-width: 0;
+}
+
+.c-lecturer-name {
+  margin: 0;
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.c-faculty {
+  margin: 2px 0 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  letter-spacing: 0.02em;
+}
+
+.c-room {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.77rem;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.c-room svg {
+  width: 13px;
+  height: 13px;
+  color: var(--ink-muted);
+}
+
+.c-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-top: 9px;
+  border-top: 1px solid var(--divider);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.c-foot-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.c-foot-item svg {
+  width: 14px;
+  height: 14px;
+  color: var(--ink-muted);
+}
+
+.c-time-pill {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: var(--soft-blue);
+  border: 1px solid var(--soft-blue-border);
+  color: var(--navy-800);
+  font-weight: 800;
+  font-size: 0.76rem;
+}
+
+[data-theme="dark"] .c-time-pill {
+  color: #e0f2fe;
+}
+
+.c-time-pill svg {
+  width: 13px;
+  height: 13px;
+  color: currentColor;
+}
+
+.brk-connector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+}
+
+.brk-connector::before,
+.brk-connector::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--border);
+}
+
+.brk-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--brk-bg);
+  border: 1px solid var(--brk-border);
+  color: var(--brk-ink);
+  font-size: 0.73rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.brk-pill.none {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--ink-muted);
+}
+
+.empty-box {
+  background: var(--surface);
+  border: 1.5px dashed var(--border);
+  border-radius: 16px;
+  padding: 20px 16px;
+  text-align: center;
+}
+
+.empty-box p {
+  margin: 0 0 12px;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}
+
+/* Native Empty State for Jadwal Kuliah Pengganti */
+.pengganti-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px 16px 18px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.pengganti-empty-ico {
+  width: 48px;
+  height: 48px;
+  color: var(--ink-muted);
+  opacity: 0.48;
+}
+
+.pengganti-empty p {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.sim-wrap {
+  margin-top: 10px;
+  text-align: center;
+}
+
+.btn-outline-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1.5px dashed var(--soft-blue-border);
+  color: var(--navy-800);
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 800;
+  transition: transform 0.14s ease, background-color 0.15s ease;
+}
+
+[data-theme="dark"] .btn-outline-pill {
+  color: #38bdf8;
+}
+
+.btn-outline-pill:active {
+  transform: scale(0.98);
+}
+
+/* =========================================================
+   BOTTOM NAVIGATION BAR (5 TABS — STATIC CAMPUS UI)
+   ========================================================= */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  background: var(--nav-bg);
+  border-top: 1px solid var(--nav-border);
+  padding: 8px 6px calc(10px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: end;
+  z-index: 40;
+}
+
+@media (min-width: 460px) {
+  .bottom-nav {
+    bottom: 16px;
+    border-bottom-left-radius: 28px;
+    border-bottom-right-radius: 28px;
+  }
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  background: none;
+  border: 0;
+  padding: 2px;
+  color: #9ca3af;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: default;
+  pointer-events: none;
+}
+
+[data-theme="dark"] .nav-item {
+  color: var(--nav-inactive);
+}
+
+.nav-item svg {
+  width: 23px;
+  height: 23px;
+}
+
+.nav-item.active {
+  color: #35598c;
+  font-weight: 700;
+}
+
+[data-theme="dark"] .nav-item.active {
+  color: #38bdf8;
+}
+
+.nav-item.nav-center {
+  position: relative;
+  gap: 5px;
+}
+
+.nav-qr-fab {
+  width: 56px;
+  height: 56px;
+  margin-top: -34px;
+  border-radius: 50%;
+  background: #35598c;
+  color: #ffffff;
+  box-shadow: 0 0 0 4px var(--nav-bg), 0 4px 12px rgba(15, 45, 94, 0.22);
+  display: grid;
+  place-items: center;
+}
+
+[data-theme="dark"] .nav-qr-fab {
+  background: #2563eb;
+  box-shadow: 0 0 0 4px var(--nav-bg), 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+.nav-qr-fab svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 92px;
+  transform: translateX(-50%) translateY(12px);
+  background: var(--navy-900);
+  color: #ffffff;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 60;
+  white-space: nowrap;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="app-frame">
+  <!-- =======================================================
+       BERANDA
+       ======================================================= -->
+  <div class="tab-view" id="viewBeranda">
+    <header class="app-header">
+      <div class="header-row">
+        <div class="brand-greet">
+          <div class="ubl-crest" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 10L12 5 2 10l10 5 10-5z"/>
+              <path d="M6 12.5V17c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/>
+            </svg>
+          </div>
+          <div class="greet-text">
+            <span class="greet-campus">Universitas Budi Luhur</span>
+            <h1 class="greet-title">Halo, Mahasiswa FTI • Semester Gasal</h1>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="icon-pill-btn" data-toast="Tidak ada notifikasi baru" aria-label="Notifikasi">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span class="notif-dot" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" class="icon-pill-btn" id="btnThemeTop" aria-pressed="false" aria-label="Aktifkan Mode Gelap">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-pad">
+      <!-- A. INTEGRATED CARD: RINGKASAN JAM KULIAH -->
+      <section class="summary-card" id="summaryCard" aria-labelledby="ringkasanTitle">
+        <div class="summary-card-head">
+          <h2 class="summary-card-title" id="ringkasanTitle">Ringkasan Jam Kuliah</h2>
+          <button type="button" class="btn-calc-toggle" id="btnToggleCalc" aria-expanded="false" aria-controls="calcDrawerFold">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 7v5l3 2"/>
+            </svg>
+            Hitung / Ubah SKS
+          </button>
+        </div>
+
+        <!-- Inline Expandable SKS Calculator Drawer -->
+        <div class="drawer-fold" id="calcDrawerFold" inert>
+          <div class="drawer-in">
+            <div class="calc-drawer" id="cls">
+              <p class="calc-step"><i>1</i>Hari ini ada berapa matkul?</p>
+              <div class="seg" id="segN">
+                <span class="thumb"></span>
+                <button type="button" data-v="1" aria-pressed="false">1 Matkul</button>
+                <button type="button" data-v="2" aria-pressed="false">2 Matkul</button>
+                <button type="button" data-v="3" aria-pressed="false">3 Matkul</button>
+              </div>
+
+              <p class="calc-step"><i>2</i>Mulai jam berapa?</p>
+              <div class="tin" id="tin">
+                <svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+                </svg>
+                <input id="tm" type="text" inputmode="numeric" autocomplete="off" maxlength="5" enterkeyhint="done" placeholder="08:00" aria-label="Jam mulai format 00:00">
+                <span class="tok" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                </span>
+              </div>
+              <p class="tmsg" id="tmsg">Format 00:00 (01:00 sampai 24:00).</p>
+
+              <!-- Dynamic Course SKS & Break Inputs -->
+              <div id="mks"></div>
+
+              <div class="calc-actions">
+                <button type="button" class="btn-reset" id="btnReset">Reset</button>
+                <button type="button" class="btn-apply" id="btnApply">Terapkan</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual Analog Clock + Metrics -->
+        <div id="summaryActiveBody">
+          <div class="summary-top">
+            <div class="clock-box">
+              <svg class="clock-svg" viewBox="0 0 200 200" role="img" aria-label="Jam analog durasi kuliah">
+                <circle class="dial" cx="100" cy="100" r="94"/>
+                <g id="ticks"></g>
+                <circle class="arc" id="arc" cx="100" cy="100" r="70" stroke-dasharray="0 440" style="transform:rotate(-90deg)"/>
+                <g class="hd s" id="hs2"><line x1="100" y1="100" x2="100" y2="38"/><circle cx="100" cy="32" r="6"/></g>
+                <g class="hd" id="he"><line x1="100" y1="100" x2="100" y2="38"/><circle cx="100" cy="32" r="6"/></g>
+                <circle class="clock-pin" cx="100" cy="100" r="6"/>
+              </svg>
+            </div>
+
+            <div class="summary-metrics">
+              <span class="metric-badge" id="sumBadge">2 Matkul • 5 SKS</span>
+              <div class="metric-times">
+                <div class="metric-pair">
+                  <span class="metric-lbl">Mulai</span>
+                  <span class="metric-val" id="oS">08:00</span>
+                </div>
+                <span class="metric-arrow">→</span>
+                <div class="metric-pair">
+                  <span class="metric-lbl">Estimasi Pulang</span>
+                  <span class="metric-val end"><span id="oE">12:20</span><span class="nd-badge" id="oN" hidden>+1 hari</span></span>
+                </div>
+              </div>
+              <p class="metric-sub" id="sumDur">Total 4 jam 20 menit • Jeda 10 menit</p>
+            </div>
+          </div>
+
+          <!-- Segmented Horizontal Timeline Bar -->
+          <div class="tl-bar" id="tlBar"></div>
+          <div class="tl-ends">
+            <span id="tlS">08:00</span>
+            <span id="tlE">12:20</span>
+          </div>
+
+          <!-- Prominent Expandable "Rincian Sesi Kuliah" Card-Pill Button -->
+          <button type="button" class="rincian-toggle" id="btnRincian" aria-expanded="false" aria-controls="rincianList">
+            <span class="rt-left">
+              <span class="rt-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="8" y1="6" x2="21" y2="6"/>
+                  <line x1="8" y1="12" x2="21" y2="12"/>
+                  <line x1="8" y1="18" x2="21" y2="18"/>
+                  <line x1="3" y1="6" x2="3.01" y2="6"/>
+                  <line x1="3" y1="12" x2="3.01" y2="12"/>
+                  <line x1="3" y1="18" x2="3.01" y2="18"/>
+                </svg>
+              </span>
+              <span class="rt-title">Rincian Sesi Kuliah</span>
+            </span>
+            <span class="rt-badge">
+              <span id="rtBadgeText">Detail</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+            </span>
+          </button>
+
+          <!-- Accordion Rincian List -->
+          <div class="rincian-list" id="rincianList" hidden></div>
+        </div>
+      </section>
+
+      <!-- B. JADWAL KULIAH HARI INI (REGULAR COURSES ONLY) -->
+      <section class="sec-block" id="secJadwal" aria-labelledby="judulReguler">
+        <div class="sec-header">
+          <h2 class="sec-title" id="judulReguler">Jadwal Kuliah Hari Ini</h2>
+        </div>
+
+        <div class="course-list" id="courseCardsMount" aria-live="polite"></div>
+      </section>
+
+      <!-- C. JADWAL KULIAH PENGGANTI (DEDICATED SEPARATE SECTION) -->
+      <section class="sec-block" id="secPengganti" aria-labelledby="judulPengganti">
+        <div class="sec-header">
+          <h2 class="sec-title" id="judulPengganti">Jadwal Kuliah Pengganti</h2>
+        </div>
+
+        <div class="course-list" id="penggantiCardsMount" aria-live="polite"></div>
+        <div class="sim-wrap" id="simWrap"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =======================================================
+       BOTTOM NAVIGATION BAR (5 TABS — STATIC CAMPUS UI)
+       ======================================================= -->
+  <nav class="bottom-nav" aria-label="Navigasi utama">
+    <div class="nav-item active" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 3.2 3.5 10.5a.75.75 0 0 0 .49 1.32H6v7.43c0 .41.34.75.75.75H10v-5.25h4V20h3.25c.41 0 .75-.34.75-.75v-7.43h2.01a.75.75 0 0 0 .49-1.32L12 3.2Z"/>
+      </svg>
+      <span>Beranda</span>
+    </div>
+
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3Zm-6.5 9.63V16.5C5.5 18.43 8.41 20 12 20s6.5-1.57 6.5-3.5v-3.87L12 16.18l-6.5-3.55Z"/>
+      </svg>
+      <span>Akademik</span>
+    </div>
+
+    <div class="nav-item nav-center">
+      <span class="nav-qr-fab" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7V4.5A1.5 1.5 0 0 1 4.5 3H7M17 3h2.5A1.5 1.5 0 0 1 21 4.5V7M21 17v2.5A1.5 1.5 0 0 1 19.5 21H17M7 21H4.5A1.5 1.5 0 0 1 3 19.5V17"/>
+          <rect x="6.5" y="6.5" width="4" height="4" rx="0.5"/>
+          <rect x="13.5" y="6.5" width="4" height="4" rx="0.5"/>
+          <rect x="6.5" y="13.5" width="4" height="4" rx="0.5"/>
+          <path d="M13.5 13.5h1.8v1.8h-1.8zM16.2 16.2H18V18h-1.8zM13.5 16.4h1.6V18h-1.6zM16.4 13.5H18v1.6h-1.6z" fill="currentColor" stroke="none"/>
+        </svg>
+      </span>
+      <span>Presensi</span>
+    </div>
+
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M18 4.2a1 1 0 0 0-1.5-.86L10.7 7H6a3 3 0 0 0-3 3v2a3 3 0 0 0 3 3h1.1l1.2 4.1a1 1 0 0 0 .96.72h1.64a1 1 0 0 0 .95-1.32L10.7 15h.01l5.79 3.66a1 1 0 0 0 1.5-.86V4.2ZM20 8.5v5a2.5 2.5 0 0 0 0-5Z"/>
+      </svg>
+      <span>Informasi</span>
+    </div>
+
+    <div class="nav-item">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 4a3.25 3.25 0 1 1 0 6.5A3.25 3.25 0 0 1 12 6Zm0 13.4c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22Z"/>
+      </svg>
+      <span>Akun</span>
+    </div>
+  </nav>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  const root = document.documentElement;
+  const q = s => document.querySelector(s);
+
+  /* =========================================================
+     THEME SYNC (TOP BAR BUTTON)
+     ========================================================= */
+  const btnThemeTop = q("#btnThemeTop");
+
+  function setTheme(theme) {
+    const dark = theme === "dark";
+    root.setAttribute("data-theme", dark ? "dark" : "light");
+    btnThemeTop.setAttribute("aria-pressed", String(dark));
+    btnThemeTop.setAttribute("aria-label", dark ? "Aktifkan Mode Terang" : "Aktifkan Mode Gelap");
+    try { localStorage.setItem("ubl_app_theme", dark ? "dark" : "light"); } catch (_) {}
+  }
+
+  btnThemeTop.addEventListener("click", () => {
+    setTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+  try {
+    const saved = localStorage.getItem("ubl_app_theme");
+    if (saved === "dark" || saved === "light") setTheme(saved);
+  } catch (_) {}
+
+  /* =========================================================
+     TOAST HELPER
+     ========================================================= */
+  let toastTimer = null;
+  function showToast(text) {
+    const el = q("#toast");
+    el.textContent = text;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+  }
+
+  document.addEventListener("click", e => {
+    const t = e.target.closest("[data-toast]");
+    if (t) showToast(t.dataset.toast);
+  });
+
+  /* =========================================================
+     COURSE CATALOG & STATE (PRE-LOADED DEFAULT DEMO DATA)
+     ========================================================= */
+  const COURSES = [
+    { name: "Pemrograman Dasar", code: "SI101", lecturer: "Dosen Pengampu", faculty: "Fakultas Teknologi Informasi", room: "LAB 11", group: "F2", day: "Rabu" },
+    { name: "Wawasan Budi Luhur", code: "UM031", lecturer: "Dosen Pengampu", faculty: "Fakultas Teknologi Informasi", room: "Ruang 4.4.3", group: "XF", day: "Rabu" },
+    { name: "Basis Data", code: "SI204", lecturer: "Dosen Pengampu", faculty: "Fakultas Teknologi Informasi", room: "Ruang 4.2.1", group: "F2", day: "Rabu" }
+  ];
+
+  const DUR = [0, 50, 100, 150];
+  const KC = ["var(--mk0)", "var(--mk1)", "var(--mk2)"];
+  const C = 439.82;
+
+  /* Default pre-populated state: 2 courses, 08:00, Matkul 1 = 3 SKS, Break 1 = 10 mnt, Matkul 2 = 2 SKS -> 12:20 */
+  const st = {
+    n: 2,
+    m: 8 * 60,
+    k: [3, 2, 0],
+    b: [10, null],
+    replacementSim: false,
+    done: false
+  };
+  const ang = { a: 0 };
+  const tm = q("#tm");
+
+  const fmt = m => {
+    let v = m;
+    while (v > 1440) v -= 1440;
+    return String(Math.floor(v / 60)).padStart(2, "0") + ":" + String(v % 60).padStart(2, "0");
+  };
+
+  const dayOffset = m => (m > 1440 ? Math.floor((m - 1) / 1440) : 0);
+
+  const fmtDur = mins => {
+    const h = Math.floor(mins / 60), mi = mins % 60;
+    return (h ? h + " jam" : "") + (h && mi ? " " : "") + (mi ? mi + " menit" : "");
+  };
+
+  function setSeg(el, v) {
+    el.classList.toggle("set", v > 0);
+    el.style.setProperty("--i", Math.max(v - 1, 0));
+    el.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.v === v)));
+  }
+
+  function shake(el) {
+    el.classList.remove("shake");
+    void el.offsetWidth;
+    el.classList.add("shake");
+  }
+
+  function msg(s) {
+    const tin = q("#tin"), was = tin.classList.contains("bad");
+    tin.classList.toggle("ok", s === "ok");
+    tin.classList.toggle("bad", s === "bad");
+    const el = q("#tmsg");
+    el.classList.toggle("bad", s === "bad");
+    el.textContent = s === "bad"
+      ? "Format jam harus 01:00 sampai 24:00."
+      : s === "ok"
+        ? "Mulai jam " + tm.value + "."
+        : "Format 00:00 (01:00 sampai 24:00).";
+    if (s === "bad" && !was) shake(tin);
+  }
+
+  /* Build SVG Analog Clock Ticks & Numbers (12, 3, 6, 9) */
+  q("#ticks").innerHTML =
+    Array.from({ length: 12 }, (_, i) =>
+      `<line class="tick" x1="100" y1="11" x2="100" y2="${i % 3 ? 17 : 21}" transform="rotate(${i * 30} 100 100)"/>`
+    ).join("") +
+    [["12", 100, 52], ["3", 148, 100], ["6", 100, 148], ["9", 52, 100]]
+      .map(([t, x, y]) => `<text class="num" x="${x}" y="${y}">${t}</text>`)
+      .join("");
+
+  /* Build Dynamic Course SKS & 0?:?? Break Inputs */
+  for (let i = 0; i < 3; i++) {
+    const mk = document.createElement("div");
+    mk.className = "mk-box";
+    mk.id = "mkBox" + i;
+    mk.hidden = true;
+    mk.innerHTML = `
+      <div class="mk-head" style="--mc:${KC[i]}">
+        <span class="mk-name">Matkul ${i + 1} (${COURSES[i].name})</span>
+        <span class="mk-time" id="mt${i}"></span>
+      </div>
+      <div class="seg" data-k="${i}">
+        <span class="thumb"></span>
+        ${[1, 2, 3].map(v => `<button type="button" data-v="${v}" aria-pressed="false">${v} SKS</button>`).join("")}
+      </div>
+    `;
+    q("#mks").appendChild(mk);
+
+    if (i < 2) {
+      const br = document.createElement("div");
+      br.className = "brk-box";
+      br.id = "brkBox" + i;
+      br.hidden = true;
+      br.innerHTML = `
+        <div class="brk-head">
+          <span>☕ Waktu Istirahat (setelah Matkul ${i + 1})</span>
+        </div>
+        <div class="tin" id="bin${i}">
+          <svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <input class="bt" id="bt${i}" type="text" inputmode="numeric" autocomplete="off" maxlength="5" enterkeyhint="done" placeholder="0?:??" aria-label="Jeda setelah Matkul ${i + 1}, format 0?:??">
+          <span class="tok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+        </div>
+        <p class="tmsg" id="bmsg${i}">Format 0?:?? — contoh 00:15 (15 mnt) atau 01:30 (1 jam 30 mnt).</p>
+        <button type="button" class="nob-btn" data-nb="${i}">Tidak ada istirahat</button>
+      `;
+      q("#mks").appendChild(br);
+    }
+  }
+
+  function bmsg(i, s) {
+    const tin = q("#bin" + i), was = tin.classList.contains("bad"), v = st.b[i];
+    tin.classList.toggle("ok", s === "ok");
+    tin.classList.toggle("bad", s === "bad");
+    const el = q("#bmsg" + i);
+    el.classList.toggle("bad", s === "bad");
+    el.textContent = s === "bad"
+      ? "Menit harus antara 00 sampai 59 (contoh 01:30)."
+      : s === "ok"
+        ? (v === 0 ? "Oke, tanpa istirahat." : "Oke, istirahat " + fmtDur(v) + ".")
+        : "Format 0?:?? — contoh 00:15 (15 mnt) atau 01:30 (1 jam 30 mnt).";
+    if (s === "bad" && !was) shake(tin);
+  }
+
+  function buildCourseCardHTML(slot, isReplacementCard) {
+    const [startM, endM, sks, idx] = slot;
+    const c = COURSES[idx];
+    const durMin = DUR[sks];
+    const endDay = dayOffset(endM);
+
+    return `
+      <article class="c-card ${isReplacementCard ? 'replacement' : ''}">
+        ${isReplacementCard ? '<span class="c-badge-pengganti">Kelas Pengganti</span>' : ''}
+        <h3 class="c-title">${c.name} • ${c.code} • ${sks} SKS</h3>
+        <div class="c-mid">
+          <div class="c-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div class="c-lecturer">
+            <p class="c-lecturer-name">${c.lecturer}</p>
+            <p class="c-faculty">${c.faculty}</p>
+            <span class="c-room">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              ${c.room}
+            </span>
+          </div>
+        </div>
+        <div class="c-foot">
+          <span class="c-foot-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            Kelas ${c.group}
+          </span>
+          <span class="c-time-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            ${c.day}, ${fmt(startM)} – ${fmt(endM)} • ${durMin} mnt${endDay > 0 ? `<span class="nd-badge">+${endDay} hari</span>` : ''}
+          </span>
+        </div>
+      </article>
+    `;
+  }
+
+  function buildPenggantiEmptyHTML() {
+    return `
+      <div class="pengganti-empty">
+        <svg class="pengganti-empty-ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="22" cy="21" r="11"/>
+          <line x1="30" y1="29" x2="40" y2="39"/>
+          <line x1="18" y1="17" x2="26" y2="25"/>
+          <line x1="26" y1="17" x2="18" y2="25"/>
+        </svg>
+        <p>Tidak ada jadwal kuliah pengganti</p>
+      </div>
+    `;
+  }
+
+  /* =========================================================
+     MASTER RENDER & LIVE SYNCHRONIZATION
+     ========================================================= */
+  function update() {
+    const { n, m, k, b, replacementSim } = st;
+    const ready = n > 0 && m > 0;
+
+    let t = m;
+    const slots = [];
+    for (let i = 0; i < n && ready; i++) {
+      if (!k[i]) break;
+      if (i > 0) {
+        if (b[i - 1] === null) break;
+        t += b[i - 1];
+      }
+      const a = t;
+      t += DUR[k[i]];
+      slots.push([a, t, k[i], i]);
+    }
+    const done = ready && slots.length === n;
+    st.done = done;
+
+    /* Sync inline calculator controls */
+    setSeg(q("#segN"), n);
+    for (let i = 0; i < 3; i++) {
+      const showMk = ready && i < n && (i === 0 || (k[i - 1] > 0 && b[i - 1] !== null));
+      q("#mkBox" + i).hidden = !showMk;
+      setSeg(q("#mkBox" + i + " .seg"), k[i]);
+      const s = slots[i];
+      q("#mt" + i).textContent = s ? fmt(s[0]) + " – " + fmt(s[1]) : "";
+    }
+    for (let i = 0; i < 2; i++) {
+      const showBrk = ready && n > i + 1 && k[i] > 0;
+      q("#brkBox" + i).hidden = !showBrk;
+    }
+
+    /* Ringkasan Jam Kuliah Card */
+    const activeBody = q("#summaryActiveBody");
+    if (!done) {
+      activeBody.hidden = true;
+    } else {
+      activeBody.hidden = false;
+      const s0 = m, tot = Math.max(t - s0, 1);
+      const totalSks = slots.reduce((acc, x) => acc + x[2], 0);
+      const activeKuliahMin = slots.reduce((acc, x) => acc + DUR[x[2]], 0);
+      const brkTotal = slots.length > 1 ? slots.slice(0, -1).reduce((acc, _, j) => acc + (b[j] || 0), 0) : 0;
+      const brkLabel = brkTotal > 0 ? `Jeda ${fmtDur(brkTotal)}` : "Tanpa jeda";
+      const endDay = dayOffset(t);
+
+      q("#sumBadge").textContent = `${slots.length} Matkul • ${totalSks} SKS`;
+      q("#oS").textContent = fmt(s0);
+      q("#oE").textContent = fmt(t);
+      q("#oN").textContent = `+${endDay} hari`;
+      q("#oN").hidden = endDay === 0;
+      q("#sumDur").textContent = `Total ${fmtDur(tot)}` + (slots.length > 1 ? ` • ${brkLabel}` : "");
+
+      const aT = (s0 % 720) / 720 * 360;
+      let d = (((aT - ang.a) % 360) + 360) % 360;
+      if (d > 180) d -= 360;
+      ang.a += d;
+      const a1 = ang.a;
+      const lenDeg = tot / 720 * 360;
+      q("#arc").style.transform = `rotate(${a1 - 90}deg)`;
+      q("#arc").style.strokeDasharray = `${Math.min(tot / 720, 1) * C} 440`;
+      q("#hs2").style.transform = `rotate(${a1}deg)`;
+      q("#he").style.transform = `rotate(${a1 + lenDeg}deg)`;
+
+      /* Proportional Segmented Timeline Bar */
+      let tlHTML = "";
+      slots.forEach(([a, e2, _, idx], j) => {
+        if (j > 0 && b[j - 1] > 0) {
+          const bl = ((slots[j - 1][1] - s0) / tot * 100).toFixed(2);
+          const bw = (b[j - 1] / tot * 100).toFixed(2);
+          tlHTML += `<i class="tl-seg brk" style="--l:${bl}%;--w:${bw}%"></i>`;
+        }
+        const sl = ((a - s0) / tot * 100).toFixed(2);
+        const sw = ((e2 - a) / tot * 100).toFixed(2);
+        tlHTML += `<i class="tl-seg" style="--l:${sl}%;--w:${sw}%;--mc:${KC[idx]}"></i>`;
+      });
+      q("#tlBar").innerHTML = tlHTML;
+      q("#tlS").textContent = fmt(s0);
+      q("#tlE").textContent = fmt(t);
+
+      /* Rincian Sesi Kuliah Chronological Rows */
+      const rowsHTML =
+        `<div class="r-row">
+           <div class="r-row-l">
+             <span class="r-dot" style="background:var(--ink-muted)"></span>
+             <div class="r-info">
+               <span class="r-name">Mulai jam</span>
+               <span class="r-sub">Awal perkuliahan hari ini</span>
+             </div>
+           </div>
+           <span class="r-time">${fmt(s0)}</span>
+         </div>` +
+        slots.map(([a, e2, sks, idx], j) => {
+          let h = "";
+          if (j > 0 && b[j - 1] > 0) {
+            h += `<div class="r-row brk">
+                    <div class="r-row-l">
+                      <span class="r-dot" style="background:var(--brk-border)"></span>
+                      <div class="r-info">
+                        <span class="r-name">☕ Istirahat</span>
+                        <span class="r-sub">Jeda antar sesi</span>
+                      </div>
+                    </div>
+                    <span class="r-time">${fmt(slots[j - 1][1])} – ${fmt(a)}</span>
+                  </div>`;
+          }
+          const c = COURSES[idx];
+          const isRep = replacementSim && j === 2;
+          return h + `<div class="r-row">
+                        <div class="r-row-l">
+                          <span class="r-dot" style="background:${KC[idx]}"></span>
+                          <div class="r-info">
+                            <span class="r-name">+ Matkul ${idx + 1} • ${c.name}</span>
+                            <span class="r-sub">${sks} SKS • ${DUR[sks]} menit${isRep ? ' • Pengganti' : ''}</span>
+                          </div>
+                        </div>
+                        <span class="r-time">${fmt(a)} – ${fmt(e2)}</span>
+                      </div>`;
+        }).join("");
+
+      const footSummaryHTML = `
+        <div class="r-summary-foot">
+          <span>Kuliah: ${fmtDur(activeKuliahMin)}${brkTotal > 0 ? ` • Jeda: ${fmtDur(brkTotal)}` : ""}</span>
+          <span>Pulang: <strong>${fmt(t)}</strong>${endDay > 0 ? `<span class="nd-badge">+${endDay} hari</span>` : ''}</span>
+        </div>
+      `;
+      q("#rincianList").innerHTML = rowsHTML + footSummaryHTML;
+    }
+
+    /* Native Course Cards: Separated Between Regular & Pengganti Sections */
+    const mount = q("#courseCardsMount");
+    const penggantiMount = q("#penggantiCardsMount");
+    const simWrap = q("#simWrap");
+
+    if (!done) {
+      mount.innerHTML = `
+        <div class="empty-box">
+          <p>Jadwal belum lengkap. Isi jumlah matkul, jam mulai, dan SKS di atas atau muat jadwal default.</p>
+          <button type="button" class="btn-apply" id="btnEmptyDefault" style="padding:8px 16px;">Muat Jadwal Default</button>
+        </div>
+      `;
+      penggantiMount.innerHTML = buildPenggantiEmptyHTML();
+      simWrap.innerHTML = "";
+    } else {
+      const hasReplacement = replacementSim && slots.length === 3;
+      const regularSlots = hasReplacement ? slots.slice(0, 2) : slots;
+      const replacementSlot = hasReplacement ? slots[2] : null;
+
+      /* Section 1: Jadwal Kuliah Hari Ini (Regular only) */
+      mount.innerHTML = regularSlots.map((slot, j) => {
+        let brkHTML = "";
+        if (j > 0) {
+          const bv = b[j - 1];
+          brkHTML = bv > 0
+            ? `<div class="brk-connector"><span class="brk-pill">☕ Jeda ${fmtDur(bv)} • ${fmt(regularSlots[j - 1][1])} – ${fmt(slot[0])}</span></div>`
+            : `<div class="brk-connector"><span class="brk-pill none">Tanpa jeda</span></div>`;
+        }
+        return brkHTML + buildCourseCardHTML(slot, false);
+      }).join("");
+
+      /* Section 2: Jadwal Kuliah Pengganti (Clean card only, without break pill) */
+      if (replacementSlot) {
+        penggantiMount.innerHTML = buildCourseCardHTML(replacementSlot, true);
+        simWrap.innerHTML = `<button type="button" class="btn-outline-pill" id="btnSimPengganti">Hapus Simulasi Pengganti</button>`;
+      } else {
+        penggantiMount.innerHTML = buildPenggantiEmptyHTML();
+        simWrap.innerHTML = `<button type="button" class="btn-outline-pill" id="btnSimPengganti">+ Simulasikan Jadwal Pengganti</button>`;
+      }
+    }
+  }
+
+  /* =========================================================
+     INTERACTIVE CONTROLS & INPUT VALIDATION
+     ========================================================= */
+  function toggleDrawer(force) {
+    const fold = q("#calcDrawerFold");
+    const btn = q("#btnToggleCalc");
+    const open = typeof force === "boolean" ? force : !fold.classList.contains("open");
+    fold.classList.toggle("open", open);
+    fold.inert = !open;
+    btn.setAttribute("aria-expanded", String(open));
+  }
+
+  q("#btnToggleCalc").addEventListener("click", () => toggleDrawer());
+  q("#btnApply").addEventListener("click", () => {
+    if (!st.done) {
+      showToast("Lengkapi jumlah matkul, jam mulai & SKS dulu");
+      return;
+    }
+    toggleDrawer(false);
+    showToast("Jadwal diperbarui");
+  });
+
+  q("#btnRincian").addEventListener("click", function () {
+    const open = this.getAttribute("aria-expanded") !== "true";
+    this.setAttribute("aria-expanded", String(open));
+    q("#rtBadgeText").textContent = open ? "Tutup" : "Detail";
+    q("#rincianList").hidden = !open;
+  });
+
+  /* Start Time Input (01:00 to 24:00) */
+  tm.addEventListener("input", () => {
+    let d = tm.value.replace(/\D/g, "").slice(0, 4);
+    if (d.length === 1 && d > "2") d = "0" + d;
+    tm.value = d.length > 2 ? d.slice(0, 2) + ":" + d.slice(2) : d;
+    let bad = false, m = 0;
+    if (d.length >= 2) {
+      const hh = +d.slice(0, 2);
+      if (hh < 1 || hh > 24) bad = true;
+    }
+    if (d.length >= 3 && +d[2] > 5) bad = true;
+    if (d.length === 4 && !bad) {
+      const hh = +d.slice(0, 2), mi = +d.slice(2);
+      if (hh === 24 && mi > 0) bad = true;
+      else m = hh * 60 + mi;
+    }
+    st.m = bad ? 0 : m;
+    msg(bad ? "bad" : m > 0 ? "ok" : "idle");
+    update();
+  });
+
+  /* Strict 0?:?? Break Inputs (00:00 to 09:59, up to 9 jam 59 menit) */
+  for (let i = 0; i < 2; i++) {
+    const bi = q("#bt" + i);
+    const moveEnd = () => {
+      const len = bi.value.length;
+      try { bi.setSelectionRange(len, len); } catch (_) {}
+    };
+
+    bi.addEventListener("focus", () => {
+      if (!bi.value) {
+        bi.value = "0";
+        setTimeout(moveEnd, 0);
+      }
+    });
+
+    bi.addEventListener("blur", () => {
+      if (bi.value === "0" || bi.value === "00:") bi.value = "";
+    });
+
+    bi.addEventListener("keydown", e => {
+      if (e.key === "Backspace" && bi.value.length === 3 && bi.value.endsWith(":")) {
+        e.preventDefault();
+        bi.value = bi.value.slice(0, 2);
+        st.b[i] = null;
+        bmsg(i, "idle");
+        update();
+      }
+    });
+
+    bi.addEventListener("input", () => {
+      let digits = bi.value.replace(/\D/g, "");
+      if (!digits) {
+        bi.value = "";
+        st.b[i] = null;
+        bmsg(i, "idle");
+        update();
+        return;
+      }
+      /* Enforce leading '0' + 1 hour digit (0-9) + 2 minute digits (00-59) */
+      if (digits[0] !== "0") digits = "0" + digits;
+      digits = digits.slice(0, 4);
+
+      if (digits.length === 1) {
+        bi.value = "0";
+        st.b[i] = null;
+        bmsg(i, "idle");
+        update();
+        return;
+      }
+
+      const hDigit = digits[1];
+      const mmPart = digits.slice(2);
+      bi.value = mmPart.length > 0 ? `0${hDigit}:${mmPart}` : `0${hDigit}`;
+      moveEnd();
+
+      let bad = false;
+      let val = null;
+
+      if (mmPart.length >= 1 && +mmPart[0] > 5) {
+        bad = true;
+      }
+      if (mmPart.length === 2 && !bad) {
+        val = (+hDigit) * 60 + (+mmPart);
+      }
+
+      st.b[i] = bad ? null : val;
+      bmsg(i, bad ? "bad" : val !== null ? "ok" : "idle");
+      update();
+    });
+  }
+
+  function resetAll() {
+    st.n = 0;
+    st.m = 0;
+    st.k = [0, 0, 0];
+    st.b = [null, null];
+    st.replacementSim = false;
+    tm.value = "";
+    msg("idle");
+    for (let i = 0; i < 2; i++) {
+      q("#bt" + i).value = "";
+      bmsg(i, "idle");
+    }
+    update();
+  }
+
+  function loadDefaultDemo() {
+    st.n = 2;
+    st.m = 8 * 60;
+    st.k = [3, 2, 0];
+    st.b = [10, null];
+    st.replacementSim = false;
+    tm.value = "08:00";
+    msg("ok");
+    q("#bt0").value = "00:10";
+    bmsg(0, "ok");
+    q("#bt1").value = "";
+    bmsg(1, "idle");
+    update();
+  }
+
+  function toggleReplacementSimulation() {
+    if (!st.replacementSim) {
+      st.n = 3;
+      if (!st.m) {
+        st.m = 8 * 60;
+        tm.value = "08:00";
+        msg("ok");
+      }
+      if (!st.k[0]) st.k[0] = 3;
+      if (st.b[0] === null) {
+        st.b[0] = 10;
+        q("#bt0").value = "00:10";
+        bmsg(0, "ok");
+      }
+      if (!st.k[1]) st.k[1] = 2;
+      if (st.b[1] === null) {
+        st.b[1] = 20;
+        q("#bt1").value = "00:20";
+        bmsg(1, "ok");
+      }
+      if (!st.k[2]) st.k[2] = 3;
+      st.replacementSim = true;
+      showToast("Simulasi jadwal kuliah pengganti aktif");
+    } else {
+      st.n = 2;
+      st.k[2] = 0;
+      st.b[1] = null;
+      q("#bt1").value = "";
+      bmsg(1, "idle");
+      st.replacementSim = false;
+      showToast("Simulasi jadwal kuliah pengganti dihapus");
+    }
+    update();
+  }
+
+  q("#cls").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.id === "btnReset") {
+      resetAll();
+      return;
+    }
+    if (b.dataset.nb !== undefined) {
+      const i = +b.dataset.nb;
+      q("#bt" + i).value = "00:00";
+      st.b[i] = 0;
+      bmsg(i, "ok");
+      update();
+      return;
+    }
+    const sg = b.closest(".seg");
+    if (sg && sg.id === "segN") {
+      st.n = +b.dataset.v;
+      if (st.n < 3) st.replacementSim = false;
+    } else if (sg) {
+      st.k[+sg.dataset.k] = +b.dataset.v;
+    } else {
+      return;
+    }
+    update();
+  });
+
+  document.addEventListener("click", e => {
+    if (e.target.closest("#btnEmptyDefault")) {
+      loadDefaultDemo();
+    } else if (e.target.closest("#btnSimPengganti")) {
+      toggleReplacementSimulation();
+    }
+  });
+
+  /* =========================================================
+     INITIALIZE WITH PRE-POPULATED DEMO DATA
+     ========================================================= */
+  loadDefaultDemo();
+})();
+</script>
+</body>
+</html>
